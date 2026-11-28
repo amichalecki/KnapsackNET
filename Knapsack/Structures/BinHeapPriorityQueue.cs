@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -7,13 +7,13 @@ namespace Knapsack;
 public class BinHeapPriorityQueue<TItem> : IPriorityQueue<TItem>
 {
     private readonly Func<TItem, double> _prioritySelector;
-    private TItem[] _heap;
+    private TItem?[] _heap;
     private int _length = 0;
 
     public BinHeapPriorityQueue(Func<TItem, double> prioritySelector, int maxSize)
     {
         _prioritySelector = prioritySelector;
-        _heap = new TItem[maxSize];
+        _heap = new TItem?[maxSize];
     }
 
     public bool Insert(TItem item)
@@ -56,7 +56,7 @@ public class BinHeapPriorityQueue<TItem> : IPriorityQueue<TItem>
         var num = index + 1;
         var key = _heap[num - 1];
         int parent = num / 2;
-        while (parent > 0 && _prioritySelector(_heap[parent - 1]) < _prioritySelector(key))
+        while (parent > 0 && _prioritySelector(_heap[parent - 1]!) < _prioritySelector(key!))
         {
             _heap[num - 1] = _heap[parent - 1];
             num = parent;
@@ -76,11 +76,11 @@ public class BinHeapPriorityQueue<TItem> : IPriorityQueue<TItem>
         while (best != num)
         {
             var (left, right) = (2 * num, 2 * num + 1);
-            best = left <= _length && _prioritySelector(_heap[left - 1]) > _prioritySelector(_heap[num - 1])
+            best = left <= _length && _prioritySelector(_heap[left - 1]!) > _prioritySelector(_heap[num - 1]!)
                 ? left
                 : num;
 
-            if (right <= _length && _prioritySelector(_heap[right - 1]) > _prioritySelector(_heap[best - 1]))
+            if (right <= _length && _prioritySelector(_heap[right - 1]!) > _prioritySelector(_heap[best - 1]!))
                 best = right;
 
             if (best != num)
