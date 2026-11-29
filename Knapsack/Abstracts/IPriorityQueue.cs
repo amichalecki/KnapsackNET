@@ -1,8 +1,4 @@
-﻿using System;
-using System.Linq;
-using System.Collections.Generic;
-
-namespace Knapsack;
+﻿namespace Knapsack;
 
 public interface IPriorityQueue<TItem>
 {

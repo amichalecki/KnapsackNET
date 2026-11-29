@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 using System.Collections.Generic;
 
 namespace Knapsack;
@@ -37,6 +36,12 @@ public class Algorithms
         }
 
         return (optimum, solution);
+    }
+
+    public static (int Optimum, long Solution) SolveKpExpKnap(Item[] items, int capacity)
+    {
+        // NOTE: mock for expanding-core BnB for 0-1 Knapsack solver
+        return (0, 0);
     }
 
     public static (int Optimum, long Solution) SolveKpGreedyRedux(Item[] items, int capacity)
