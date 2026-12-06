@@ -125,12 +125,68 @@ public class Algorithms
         return result;
     }
 
+    public static int[] MergeSortIndicies<TItem>(TItem[] items, bool descending = false, Comparison<TItem>? comparison = null)
+        => MergeSortIndicies(items, 1, items.Length, descending, comparison);
+
+    public static int[] MergeSortIndicies<TItem>(TItem[] items, int startPos, int length, bool descending = false, Comparison<TItem>? comparison = null)
+        => MergeSortIndicies(items, startPos, length, item => item, descending, comparison);
+
+    public static int[] MergeSortIndicies<TItem, TKey>(TItem[] items, Func<TItem, TKey> keySelector, bool descending = false, Comparison<TKey>? comparison = null)
+        => MergeSortIndicies(items, 1, items.Length, keySelector, descending, comparison);
+
+    public static int[] MergeSortIndicies<TItem, TKey>(TItem[] items, int startPos, int length, Func<TItem, TKey> keySelector, bool descending = false, Comparison<TKey>? comparison = null)
+    {
+        comparison ??= Comparer<TKey>.Default.Compare;
+
+        var n = length;
+        var preResult = new int[n];
+        var startIndex = startPos - 1;
+
+        for (var i = startIndex; i < startIndex + n; i++)
+            preResult[i - startIndex] = i;
+
+        var blockSize = 1;
+        while (blockSize < n)
+        {
+            var buffer = new int[n];
+            
+            for (var start = 0; start < n; start += 2 * blockSize)
+            {
+                var (middle, right) = (Math.Min(start + blockSize, n), Math.Min(start + 2 * blockSize, n));
+                var (i, j, k) = (start, middle, start);
+
+                while (i < middle && j < right)
+                {
+                    var diff = comparison(keySelector(items[preResult[i]]), keySelector(items[preResult[j]]));
+                    buffer[k++] = (diff >= 0 && descending || diff <= 0 && !descending)
+                        ? preResult[i++]
+                        : preResult[j++];
+                }
+                while (i < middle)
+                    buffer[k++] = preResult[i++];
+                while (j < right)
+                    buffer[k++] = preResult[j++];
+            }
+
+            preResult = buffer;
+            blockSize *= 2;
+        }
+
+        var result = new int[items.Length];
+        for (var i = 0; i < items.Length; i++)
+            result[i] = i >= startIndex && i < startIndex + length
+                ? preResult[i - startIndex]
+                : i;
+
+        return result;
+    }
+
     public static TItem[] RetrieveSolution<TItem>(TItem[] items, long solution)
     {
         var resultList = new List<TItem>();
 
         var i = -1;
-        while (solution >> ++i > 0 && i < items.Length)
+        while ((solution >> ++i) > 0 && i < items.Length)
         {
             if (((solution >> i) & 1) == 1)
                 resultList.Add(items[i]);

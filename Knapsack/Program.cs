@@ -12,8 +12,11 @@ public static class Program
             (1, 3), // 0.(3)
             (4, 5), // 0.8
             (3, 2), // 1.5
-            (1, 2) // 0.5
-        ]; // 0, 3, 2, 4, 1
+            (1, 2), // 0.5
+            (4, 10) // 0.4
+        ]; // 0, 3, 2, 4, 5, 1 // 3,3 => 0, 1, 3, 2, 4, 5 // 2,4 => 0, 3, 2, 4, 1, 5
+
+        Console.WriteLine(Algorithms.MergeSortIndicies(items, descending: true, (left, right) => ((Int128)left.Value * right.Weight).CompareTo((Int128)right.Value * left.Weight)).AsString());
 
         Console.WriteLine("Instance:");
         Console.WriteLine(items.AsString());
